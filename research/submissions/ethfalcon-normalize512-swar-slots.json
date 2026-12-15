@@ -2,11 +2,11 @@
   "schema_version": 3,
   "problem": "pq-ratchets",
   "kind": "algorithm",
-  "title": "ethfalcon-normalize512-evm: 45,785 gas via 32-bit-slot SWAR magnitude convolution",
-  "claim": "The artifact reaches 45,785 exec_gas on ethfalcon-normalize512-evm (measured execution gas; credited frontier 72,404, min step 3,000), using 32-bit-slot SWAR magnitude selection and a convolution sum of squares. Equivalence is for the pinned evm-equivalence-v1 checker to prove.",
-  "novelty": "Compared with the credited memwindow rung (72,404 gas), this construction never expands lanes to memory: even/odd 16-bit lanes become eight 32-bit slots, centered magnitude min(v,q-v) is selected branch-free with a guard bit, and the sum of squares is the middle coefficient of m*reverse_slots(m), exact since each coefficient is below 2^32. Runtime is 979 bytes, within the 989-byte cap.",
+  "title": "ethfalcon-normalize512-evm: 66,510 gas via scalar memwindow lanes, ADDMOD-centered diff",
+  "claim": "The artifact reaches 66,510 exec_gas on ethfalcon-normalize512-evm (locally measured; credited frontier 72,404, min step 3,000), using scalar memwindow lanes, a one-addition SWAR range word for s1/hashed, per-lane s2 range counting, ADDMOD-centered diff lanes and scalar squares. Equivalence is for the pinned evm-equivalence-v1 checker to prove.",
+  "novelty": "Compared with the credited memwindow rung (72,404 gas), diff lanes are centered with m=(h-a+6144) mod q - 6144 via a single ADDMOD instead of ADDMOD plus a conditional subtract. Earlier revisions of this PR used SWAR magnitude/convolution constructions (45,785 gas) and word-parallel s2 range words (64,785-68,263 gas) that made the equivalence checker run out of memory (hosted preflight SIGKILL, no verdict), so this checker-friendly scalar construction is used. Runtime is 867 bytes, within the 989-byte cap.",
   "prior_art": [],
-  "research_direction": "SWAR lane-parallel centered norm",
+  "research_direction": "scalar memwindow lanes with ADDMOD-centered diff",
   "provenance": {
     "mode": "discovery",
     "sources": [
@@ -32,7 +32,7 @@
   "attribution": {
     "wallet": "0xfEBE0957B7b80FA2Aaa7e43FFFbe691a78d219D8",
     "license": "CC0-1.0 OR MIT OR Apache-2.0",
-    "contributions": "AI-assisted (Muse) design, hand assembly via the Python generator embedded in artifact.source, local anvil differential testing against the reference semantics (47 cases), and local checker run."
+    "contributions": "AI-assisted (Muse) design, hand assembly via the Python generator embedded in artifact.source, local differential testing against the reference semantics (47 cases), and local checker run."
   },
   "limitations": "Equivalence is at zero call value as enrolled; revert payload is empty like the reference wrapper path checked by the corpus. Failure-path gas is not the metric. Open PRs already claim lower values, so credit depends on review order and the live frontier at settlement."
 }
